@@ -1,0 +1,128 @@
+import React from "react";
+import { NavigationContainer } from "@react-navigation/native";
+import { createStackNavigator } from "@react-navigation/stack";
+import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
+import { StatusBar } from "expo-status-bar";
+import { SafeAreaProvider } from "react-native-safe-area-context";
+import { Ionicons } from "@expo/vector-icons";
+import { Colors } from "./src/constants/colors.jsx";
+
+// Import screens
+import WelcomeScreen from "./src/screens/WelcomeScreen.jsx";
+import SignInScreen from "./src/screens/SignInScreen.jsx";
+import SignUpScreen from "./src/screens/SignUpScreen.jsx";
+import HomeScreen from "./src/screens/HomeScreen.jsx";
+import NewTestScreen from "./src/screens/NewTestScreen.jsx";
+import ScanTestScreen from "./src/screens/ScanTestScreen.jsx";
+import TestResultsScreen from "./src/screens/TestResultsScreen.jsx";
+import ExportScreen from "./src/screens/ExportScreen.jsx";
+import SettingsScreen from "./src/screens/SettingsScreen.jsx";
+
+const Stack = createStackNavigator();
+const Tab = createBottomTabNavigator();
+
+// Main App Tabs
+function MainTabs() {
+  return (
+    <Tab.Navigator
+      screenOptions={({ route }) => ({
+        headerShown: false,
+        tabBarIcon: ({ focused, color, size }) => {
+          let iconName;
+
+          if (route.name === "Home") {
+            iconName = focused ? "home" : "home-outline";
+          } else if (route.name === "NewTest") {
+            iconName = focused ? "add-circle" : "add-circle-outline";
+          } else if (route.name === "ScanTest") {
+            iconName = focused ? "camera" : "camera-outline";
+          } else if (route.name === "Results") {
+            iconName = focused ? "analytics" : "analytics-outline";
+          } else if (route.name === "Settings") {
+            iconName = focused ? "settings" : "settings-outline";
+          }
+
+          return <Ionicons name={iconName} size={size} color={color} />;
+        },
+        tabBarActiveTintColor: Colors.primary,
+        tabBarInactiveTintColor: Colors.textSecondary,
+        tabBarStyle: {
+          backgroundColor: Colors.background,
+          borderTopColor: Colors.border,
+          paddingBottom: 5,
+          paddingTop: 5,
+          height: 60,
+        },
+        tabBarLabelStyle: {
+          fontSize: 12,
+          fontWeight: "500",
+        },
+      })}
+    >
+      <Tab.Screen
+        name="Home"
+        component={HomeScreen}
+        options={{ tabBarLabel: "Home" }}
+      />
+      <Tab.Screen
+        name="NewTest"
+        component={NewTestScreen}
+        options={{ tabBarLabel: "New Test" }}
+      />
+      <Tab.Screen
+        name="ScanTest"
+        component={ScanTestScreen}
+        options={{ tabBarLabel: "Scan" }}
+      />
+      <Tab.Screen
+        name="Results"
+        component={TestResultsScreen}
+        options={{ tabBarLabel: "Results" }}
+      />
+      <Tab.Screen
+        name="Settings"
+        component={SettingsScreen}
+        options={{ tabBarLabel: "Settings" }}
+      />
+    </Tab.Navigator>
+  );
+}
+
+export default function App() {
+  return (
+    <SafeAreaProvider>
+      <NavigationContainer>
+        <StatusBar style="dark" />
+        <Stack.Navigator
+          initialRouteName="Welcome"
+          screenOptions={{
+            headerShown: false,
+            gestureEnabled: true,
+            cardStyleInterpolator: ({ current, layouts }) => {
+              return {
+                cardStyle: {
+                  transform: [
+                    {
+                      translateX: current.progress.interpolate({
+                        inputRange: [0, 1],
+                        outputRange: [layouts.screen.width, 0],
+                      }),
+                    },
+                  ],
+                },
+              };
+            },
+          }}
+        >
+          <Stack.Screen name="Welcome" component={WelcomeScreen} />
+          <Stack.Screen name="SignIn" component={SignInScreen} />
+          <Stack.Screen name="SignUp" component={SignUpScreen} />
+          <Stack.Screen name="MainTabs" component={MainTabs} />
+          <Stack.Screen name="ScanTest" component={ScanTestScreen} />
+          <Stack.Screen name="TestResults" component={TestResultsScreen} />
+          <Stack.Screen name="ExportScreen" component={ExportScreen} />
+        </Stack.Navigator>
+      </NavigationContainer>
+    </SafeAreaProvider>
+  );
+}
