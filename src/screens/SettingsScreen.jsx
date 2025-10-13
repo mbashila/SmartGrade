@@ -16,8 +16,10 @@ import {
   FontSizes,
   FontWeights,
 } from "../constants/colors.jsx";
+import { useApp } from "../context/AppContext.js";
 
 const SettingsScreen = ({ navigation }) => {
+  const { user, signOut } = useApp();
   const [settings, setSettings] = useState({
     notifications: true,
     autoSave: true,
@@ -28,8 +30,8 @@ const SettingsScreen = ({ navigation }) => {
   });
 
   const [userInfo, setUserInfo] = useState({
-    name: "John Doe",
-    email: "john.doe@example.com",
+    name: user?.displayName || "User",
+    email: user?.email || "user@example.com",
     school: "Example High School",
   });
 
@@ -76,7 +78,13 @@ const SettingsScreen = ({ navigation }) => {
       { text: "Cancel", style: "cancel" },
       {
         text: "Sign Out",
-        onPress: () => navigation.navigate("Welcome"),
+        onPress: async () => {
+          const result = await signOut();
+          if (!result.success) {
+            Alert.alert("Error", result.error);
+          }
+          // Navigation will be handled automatically by AppNavigator
+        },
       },
     ]);
   };

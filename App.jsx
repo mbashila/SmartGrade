@@ -7,6 +7,7 @@ import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { Colors } from "./src/constants/colors.jsx";
+import { AppProvider, useApp } from "./src/context/AppContext.js";
 
 // Import screens
 import WelcomeScreen from "./src/screens/WelcomeScreen.jsx";
@@ -91,11 +92,21 @@ function MainTabs() {
   );
 }
 
-// App Navigator Component - No Auth
+// App Navigator Component with Auth
 function AppNavigator() {
+  const { isAuthenticated, isLoading } = useApp();
+
+  if (isLoading) {
+    return (
+      <View style={styles.loadingContainer}>
+        <Text style={styles.loadingText}>Loading GradeSmart...</Text>
+      </View>
+    );
+  }
+
   return (
     <Stack.Navigator
-      initialRouteName="Welcome"
+      initialRouteName={isAuthenticated ? "MainTabs" : "Welcome"}
       screenOptions={{
         headerShown: false,
         gestureEnabled: true,
@@ -115,13 +126,22 @@ function AppNavigator() {
         },
       }}
     >
-      <Stack.Screen name="Welcome" component={WelcomeScreen} />
-      <Stack.Screen name="SignIn" component={SignInScreen} />
-      <Stack.Screen name="SignUp" component={SignUpScreen} />
-      <Stack.Screen name="MainTabs" component={MainTabs} />
-      <Stack.Screen name="ScanTest" component={ScanTestScreen} />
-      <Stack.Screen name="TestResults" component={TestResultsScreen} />
-      <Stack.Screen name="ExportScreen" component={ExportScreen} />
+      {isAuthenticated ? (
+        // Authenticated screens
+        <>
+          <Stack.Screen name="MainTabs" component={MainTabs} />
+          <Stack.Screen name="ScanTest" component={ScanTestScreen} />
+          <Stack.Screen name="TestResults" component={TestResultsScreen} />
+          <Stack.Screen name="ExportScreen" component={ExportScreen} />
+        </>
+      ) : (
+        // Unauthenticated screens
+        <>
+          <Stack.Screen name="Welcome" component={WelcomeScreen} />
+          <Stack.Screen name="SignIn" component={SignInScreen} />
+          <Stack.Screen name="SignUp" component={SignUpScreen} />
+        </>
+      )}
     </Stack.Navigator>
   );
 }
@@ -143,10 +163,12 @@ const styles = StyleSheet.create({
 export default function App() {
   return (
     <SafeAreaProvider>
-      <NavigationContainer>
-        <StatusBar style="dark" />
-        <AppNavigator />
-      </NavigationContainer>
+      <AppProvider>
+        <NavigationContainer>
+          <StatusBar style="dark" />
+          <AppNavigator />
+        </NavigationContainer>
+      </AppProvider>
     </SafeAreaProvider>
   );
 }

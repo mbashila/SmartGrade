@@ -16,12 +16,13 @@ import {
   FontSizes,
   FontWeights,
 } from "../constants/colors.jsx";
+import { useApp } from "../context/AppContext.js";
 
 const SignInScreen = ({ navigation }) => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
+  const { signIn, isLoading } = useApp();
 
   const handleSignIn = async () => {
     if (!email || !password) {
@@ -29,16 +30,29 @@ const SignInScreen = ({ navigation }) => {
       return;
     }
 
-    setIsLoading(true);
-    // Simulate API call
-    setTimeout(() => {
-      setIsLoading(false);
-      navigation.navigate("MainTabs");
-    }, 1000);
+    const result = await signIn(email, password);
+    if (!result.success) {
+      Alert.alert("Sign In Failed", result.error);
+    }
+    // Navigation will be handled automatically by AppNavigator
   };
 
-  const handleForgotPassword = () => {
-    Alert.alert("Forgot Password", "Password reset functionality coming soon!");
+  const handleForgotPassword = async () => {
+    if (!email) {
+      Alert.alert("Error", "Please enter your email address first");
+      return;
+    }
+
+    const { resetPassword } = useApp();
+    const result = await resetPassword(email);
+    if (result.success) {
+      Alert.alert(
+        "Password Reset",
+        "Check your email for password reset instructions"
+      );
+    } else {
+      Alert.alert("Error", result.error);
+    }
   };
 
   const handleSignUp = () => {

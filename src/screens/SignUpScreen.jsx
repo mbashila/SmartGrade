@@ -16,6 +16,7 @@ import {
   FontSizes,
   FontWeights,
 } from "../constants/colors.jsx";
+import { useApp } from "../context/AppContext.js";
 
 const SignUpScreen = ({ navigation }) => {
   const [firstName, setFirstName] = useState("");
@@ -25,7 +26,7 @@ const SignUpScreen = ({ navigation }) => {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
+  const { signUp, isLoading } = useApp();
 
   const handleSignUp = async () => {
     if (!firstName || !lastName || !email || !password || !confirmPassword) {
@@ -43,14 +44,15 @@ const SignUpScreen = ({ navigation }) => {
       return;
     }
 
-    setIsLoading(true);
-    // Simulate API call
-    setTimeout(() => {
-      setIsLoading(false);
-      Alert.alert("Success", "Account created successfully!", [
-        { text: "OK", onPress: () => navigation.navigate("MainTabs") },
-      ]);
-    }, 1000);
+    const displayName = `${firstName} ${lastName}`;
+    const result = await signUp(email, password, displayName);
+
+    if (result.success) {
+      Alert.alert("Success", "Account created successfully!");
+      // Navigation will be handled automatically by AppNavigator
+    } else {
+      Alert.alert("Sign Up Failed", result.error);
+    }
   };
 
   const handleSignIn = () => {
