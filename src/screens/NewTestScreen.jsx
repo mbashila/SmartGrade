@@ -17,6 +17,8 @@ import {
   FontSizes,
   FontWeights,
 } from "../constants/colors.jsx";
+import authService from "../services/authService";
+import { API_ENDPOINTS } from "../config/api";
 
 const NewTestScreen = ({ navigation }) => {
   const [testName, setTestName] = useState("");
@@ -30,7 +32,7 @@ const NewTestScreen = ({ navigation }) => {
   const [partialPoints, setPartialPoints] = useState("0.5");
   const [allowPartialCredit, setAllowPartialCredit] = useState(false);
 
-  const handleCreateTest = () => {
+  const handleCreateTest = async () => {
     if (!testName || !subject || !totalQuestions || !answerKey) {
       Alert.alert("Error", "Please fill in all required fields");
       return;
@@ -41,7 +43,6 @@ const NewTestScreen = ({ navigation }) => {
       return;
     }
 
-    // Validate answer key contains only valid options
     const validAnswers = ["A", "B", "C", "D", "E"];
     const invalidAnswers = answerKey
       .split("")
@@ -52,37 +53,64 @@ const NewTestScreen = ({ navigation }) => {
       return;
     }
 
-    const testData = {
-      id: Date.now(),
-      name: testName,
-      subject,
-      date: date || new Date().toISOString().split("T")[0],
-      totalQuestions: parseInt(totalQuestions),
-      answerKey: answerKey.toUpperCase(),
-      scoring: {
-        method: scoringMethod,
-        correct: parseFloat(correctPoints),
-        incorrect: parseFloat(incorrectPoints),
-        partial: parseFloat(partialPoints),
-        allowPartial: allowPartialCredit,
-      },
-      createdAt: new Date().toISOString(),
-    };
+    try {
+      await authService.initialize();
+      const payload = {
+        type: "mcq",
+        name: testName,
+        subject,
+        date: date || new Date().toISOString().split("T")[0],
+        totalQuestions: parseInt(totalQuestions),
+        answerKey: answerKey.toUpperCase(),
+        scoring: {
+          method: scoringMethod,
+          correct: parseFloat(correctPoints),
+          incorrect: parseFloat(incorrectPoints),
+          partial: parseFloat(partialPoints),
+          allowPartial: allowPartialCredit,
+        },
+      };
 
-    Alert.alert(
-      "Test Created!",
-      `"${testName}" has been created successfully. You can now start scanning answer sheets.`,
-      [
-        {
-          text: "Start Scanning",
-          onPress: () => navigation.navigate("ScanTest", { testData }),
-        },
-        {
-          text: "View Tests",
-          onPress: () => navigation.navigate("Home"),
-        },
-      ]
-    );
+      const resp = await authService.apiRequest(API_ENDPOINTS.TESTS.CREATE, {
+        method: "POST",
+        body: payload,
+      });
+
+      if (!resp.success) {
+        throw new Error(resp.message || "Failed to create test");
+      }
+
+      const test = resp.data;
+
+      Alert.alert(
+        "Test Created!",
+        `"${test.name}" has been created successfully. You can now start scanning answer sheets.`,
+        [
+          {
+            text: "Start Scanning",
+            onPress: () =>
+              navigation.navigate("ScanTest", {
+                testData: {
+                  testId: test._id,
+                  id: test._id,
+                  name: test.name,
+                  subject: test.subject,
+                  date: test.date,
+                  totalQuestions: test.totalQuestions,
+                  answerKey: test.answerKey,
+                  scoring: test.scoring,
+                },
+              }),
+          },
+          {
+            text: "View Tests",
+            onPress: () => navigation.navigate("Home"),
+          },
+        ]
+      );
+    } catch (e) {
+      Alert.alert("Create Test Error", e.message || String(e));
+    }
   };
 
   const generateAnswerKey = () => {

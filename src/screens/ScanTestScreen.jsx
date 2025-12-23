@@ -17,6 +17,8 @@ import {
   FontSizes,
   FontWeights,
 } from "../constants/colors.jsx";
+import authService from "../services/authService";
+import { API_ENDPOINTS } from "../config/api";
 
 const { width, height } = Dimensions.get("window");
 
@@ -62,8 +64,8 @@ const ScanTestScreen = ({ navigation, route }) => {
     };
 
     // Simulate processing time
-    setTimeout(() => {
-      const processedSheet = processAnswerSheet(mockSheet);
+    setTimeout(async () => {
+      const processedSheet = await processAnswerSheet(mockSheet);
       setScannedSheets((prev) => [...prev, processedSheet]);
       setCurrentSheet(processedSheet);
       setIsScanning(false);
@@ -79,7 +81,7 @@ const ScanTestScreen = ({ navigation, route }) => {
     );
   };
 
-  const processAnswerSheet = (sheet) => {
+  const processAnswerSheet = async (sheet) => {
     let correct = 0;
     const results = [];
 
@@ -100,6 +102,20 @@ const ScanTestScreen = ({ navigation, route }) => {
 
     const score = correct * testData.scoring.correct;
     const percentage = (correct / testData.totalQuestions) * 100;
+
+    try {
+      await authService.initialize();
+      await authService.apiRequest(API_ENDPOINTS.RESULTS.CREATE, {
+        method: "POST",
+        body: {
+          test: testData.testId || testData.id,
+          studentName: sheet.studentName,
+          answers: sheet.answers,
+        },
+      });
+    } catch (e) {
+      // swallow network errors here; UI still shows local computation
+    }
 
     return {
       ...sheet,

@@ -8,6 +8,8 @@ import {
   ScrollView,
   StatusBar,
   Alert,
+  KeyboardAvoidingView,
+  Platform,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import {
@@ -22,7 +24,7 @@ const SignInScreen = ({ navigation }) => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const { signIn, isLoading } = useApp();
+  const { signIn, isLoading, resetPassword } = useApp();
 
   const handleSignIn = async () => {
     if (!email || !password) {
@@ -43,7 +45,6 @@ const SignInScreen = ({ navigation }) => {
       return;
     }
 
-    const { resetPassword } = useApp();
     const result = await resetPassword(email);
     if (result.success) {
       Alert.alert(
@@ -60,13 +61,16 @@ const SignInScreen = ({ navigation }) => {
   };
 
   return (
-    <View style={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor={Colors.background} />
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"} keyboardVerticalOffset={Platform.select({ ios: 64, android: 0 })}>
+      <View style={styles.container}>
+        <StatusBar barStyle="dark-content" backgroundColor={Colors.background} />
 
-      <ScrollView
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}
-      >
+        <ScrollView
+          contentContainerStyle={[styles.scrollContent, { paddingBottom: Spacing.xxl }]}
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
+        >
         {/* Header with App Branding */}
         <View style={styles.header}>
           <View style={styles.appBranding}>
@@ -174,8 +178,9 @@ const SignInScreen = ({ navigation }) => {
             </TouchableOpacity>
           </View>
         </View>
-      </ScrollView>
-    </View>
+        </ScrollView>
+      </View>
+    </KeyboardAvoidingView>
   );
 };
 

@@ -5,85 +5,64 @@ const AppContext = createContext();
 
 export const useApp = () => {
   const context = useContext(AppContext);
-  if (!context) {
-    throw new Error("useApp must be used within an AppProvider");
-  }
+  if (!context) throw new Error("useApp must be used within AppProvider");
   return context;
 };
 
 export const AppProvider = ({ children }) => {
   const [user, setUser] = useState(null);
-  const [isLoading, setIsLoading] = useState(true);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    // Add a delay to ensure Firebase is fully initialized
-    const initAuth = async () => {
-      // Wait for Firebase to be ready
-      await new Promise((resolve) => setTimeout(resolve, 1000));
+    let unsubscribe;
 
-      // Set up auth state listener
-      const unsubscribe = authService.onAuthStateChange((user) => {
+    const init = async () => {
+      // Load token and user from storage
+      await authService.initialize();
+
+      // Set listener for auth state changes
+      unsubscribe = authService.onAuthStateChange((user) => {
         setUser(user);
         setIsAuthenticated(!!user);
-        setIsLoading(false);
       });
 
-      // Initialize auth service
-      authService.setupAuthStateListener();
+      // Immediately set state if already logged in
+      const currentUser = authService.getCurrentUser();
+      if (currentUser) {
+        setUser(currentUser);
+        setIsAuthenticated(true);
+      }
 
-      return unsubscribe;
+      setIsLoading(false);
     };
 
-    let unsubscribe;
-    initAuth().then((unsub) => {
-      unsubscribe = unsub;
-    });
+    init();
 
     return () => {
-      if (unsubscribe) {
-        unsubscribe();
-      }
+      if (unsubscribe) unsubscribe();
     };
   }, []);
 
-  const signIn = async (email, password) => {
-    setIsLoading(true);
-    const result = await authService.signIn(email, password);
-    setIsLoading(false);
-    return result;
-  };
+  const signIn = async (email, password) => await authService.signIn(email, password);
+  const signUp = async (email, password, displayName, firstName, lastName, school) =>
+    await authService.signUp(email, password, displayName, firstName, lastName, school);
+  const signOut = async () => await authService.signOut();
+  const resetPassword = async (email) => await authService.resetPassword(email);
 
-  const signUp = async (email, password, displayName) => {
-    setIsLoading(true);
-    const result = await authService.signUp(email, password, displayName);
-    setIsLoading(false);
-    return result;
-  };
-
-  const signOut = async () => {
-    setIsLoading(true);
-    const result = await authService.signOut();
-    setIsLoading(false);
-    return result;
-  };
-
-  const resetPassword = async (email) => {
-    setIsLoading(true);
-    const result = await authService.resetPassword(email);
-    setIsLoading(false);
-    return result;
-  };
-
-  const value = {
-    user,
-    isLoading,
-    isAuthenticated,
-    signIn,
-    signUp,
-    signOut,
-    resetPassword,
-  };
-
-  return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
+  return (
+    <AppContext.Provider
+      value={{
+        user,
+        isAuthenticated,
+        isLoading,
+        signIn,
+        signUp,
+        signOut,
+        resetPassword,
+      }}
+    >
+      {children}
+    </AppContext.Provider>
+  );
 };

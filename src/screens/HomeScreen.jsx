@@ -27,6 +27,24 @@ const HomeScreen = ({ navigation }) => {
       color: Colors.primary,
     },
     {
+      icon: "document-text-outline",
+      title: "Scan MCQ Paper",
+      description: "Extract MCQs from question papers",
+      color: Colors.info,
+    },
+    {
+      icon: "create-outline",
+      title: "Scan Essay Paper",
+      description: "Extract essay questions (short/long)",
+      color: Colors.warning,
+    },
+    {
+      icon: "chatbox-ellipses-outline",
+      title: "Scan Phrase Paper",
+      description: "Extract phrases (short/long)",
+      color: Colors.success,
+    },
+    {
       icon: "add-circle-outline",
       title: "New Test",
       description: "Create a new test with answer key",
@@ -104,6 +122,12 @@ const HomeScreen = ({ navigation }) => {
                 onPress={() => {
                   if (action.title === "Scan Test") {
                     navigation.navigate("ScanTest");
+                  } else if (action.title === "Scan MCQ Paper") {
+                    navigation.navigate("ScanMCQ");
+                  } else if (action.title === "Scan Essay Paper") {
+                    navigation.navigate("ScanEssay");
+                  } else if (action.title === "Scan Phrase Paper") {
+                    navigation.navigate("ScanPhrase");
                   } else if (action.title === "New Test") {
                     navigation.navigate("NewTest");
                   } else if (action.title === "View Results") {

@@ -19,6 +19,9 @@ import ScanTestScreen from "./src/screens/ScanTestScreen.jsx";
 import TestResultsScreen from "./src/screens/TestResultsScreen.jsx";
 import ExportScreen from "./src/screens/ExportScreen.jsx";
 import SettingsScreen from "./src/screens/SettingsScreen.jsx";
+import ScanMCQScreen from "./src/screens/ScanMCQScreen.jsx";
+import ScanEssayScreen from "./src/screens/ScanEssayScreen.jsx";
+import ScanPhraseScreen from "./src/screens/ScanPhraseScreen.jsx";
 
 const Stack = createStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -131,6 +134,9 @@ function AppNavigator() {
         <>
           <Stack.Screen name="MainTabs" component={MainTabs} />
           <Stack.Screen name="ScanTest" component={ScanTestScreen} />
+          <Stack.Screen name="ScanMCQ" component={ScanMCQScreen} />
+          <Stack.Screen name="ScanEssay" component={ScanEssayScreen} />
+          <Stack.Screen name="ScanPhrase" component={ScanPhraseScreen} />
           <Stack.Screen name="TestResults" component={TestResultsScreen} />
           <Stack.Screen name="ExportScreen" component={ExportScreen} />
         </>

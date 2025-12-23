@@ -8,6 +8,8 @@ import {
   ScrollView,
   StatusBar,
   Alert,
+  KeyboardAvoidingView,
+  Platform,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import {
@@ -45,7 +47,14 @@ const SignUpScreen = ({ navigation }) => {
     }
 
     const displayName = `${firstName} ${lastName}`;
-    const result = await signUp(email, password, displayName);
+    const result = await signUp(
+      email,
+      password,
+      displayName,
+      firstName,
+      lastName,
+      ""
+    );
 
     if (result.success) {
       Alert.alert("Success", "Account created successfully!");
@@ -60,13 +69,16 @@ const SignUpScreen = ({ navigation }) => {
   };
 
   return (
-    <View style={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor={Colors.background} />
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"} keyboardVerticalOffset={Platform.select({ ios: 64, android: 0 })}>
+      <View style={styles.container}>
+        <StatusBar barStyle="dark-content" backgroundColor={Colors.background} />
 
-      <ScrollView
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}
-      >
+        <ScrollView
+          contentContainerStyle={[styles.scrollContent, { paddingBottom: Spacing.xxl }]}
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
+        >
         {/* Header with App Branding */}
         <View style={styles.header}>
           <View style={styles.appBranding}>
@@ -241,8 +253,9 @@ const SignUpScreen = ({ navigation }) => {
             </TouchableOpacity>
           </View>
         </View>
-      </ScrollView>
-    </View>
+        </ScrollView>
+      </View>
+    </KeyboardAvoidingView>
   );
 };
 
